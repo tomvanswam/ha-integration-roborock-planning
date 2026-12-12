@@ -1,0 +1,15 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Roborock planning",
+        "description": "Choose the Roborock account whose schedules should be shown.",
+        "data": { "roborock_entry_id": "Roborock account" }
+      }
+    },
+    "abort": {
+      "geen_roborock": "Set up the Roborock integration first.",
+      "already_configured": "Schedules for this Roborock account are already shown."
+    }
+  }
+}

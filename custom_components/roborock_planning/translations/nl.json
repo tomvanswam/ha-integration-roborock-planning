@@ -1,0 +1,15 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Roborock planning",
+        "description": "Kies het Roborock-account waarvan de planningen getoond worden.",
+        "data": { "roborock_entry_id": "Roborock-account" }
+      }
+    },
+    "abort": {
+      "geen_roborock": "Stel eerst de Roborock-integratie in.",
+      "already_configured": "De planningen van dit Roborock-account worden al getoond."
+    }
+  }
+}
