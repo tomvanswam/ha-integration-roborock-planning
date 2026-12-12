@@ -4,10 +4,10 @@
   "codeowners": ["@tomvanswam"],
   "config_flow": true,
   "dependencies": ["roborock"],
-  "documentation": "https://github.com/tomvanswam/ha-roborock-planning",
+  "documentation": "https://github.com/tomvanswam/ha-integration-roborock-planning",
   "integration_type": "service",
   "iot_class": "cloud_polling",
-  "issue_tracker": "https://github.com/tomvanswam/ha-roborock-planning/issues",
+  "issue_tracker": "https://github.com/tomvanswam/ha-integration-roborock-planning/issues",
   "requirements": [],
   "single_config_entry": false,
   "version": "0.1.0"
