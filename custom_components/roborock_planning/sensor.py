@@ -8,7 +8,6 @@ from typing import Any
 from homeassistant.components.sensor import SensorDeviceClass, SensorEntity
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr
-from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
@@ -25,12 +24,16 @@ async def async_setup_entry(
     """Eén sensor per Roborock-apparaat dat al in Home Assistant bestaat."""
     coordinator = entry.runtime_data
     registry = dr.async_get(hass)
-    async_add_entities(
-        NextCleaningSensor(coordinator, duid)
-        for duid in coordinator.data
-        # Geen nieuwe (lege) apparaten maken: alleen aanhaken bij bestaande Roborock-apparaten.
-        if registry.async_get_device(identifiers={(ROBOROCK_DOMAIN, duid)})
-    )
+    entities = []
+    for duid in coordinator.data:
+        # Aanhaken bij het bestaande apparaat van de Roborock-integratie; geen eigen
+        # (leeg) apparaat maken. Identifiers zijn alleen uniek binnen één config entry.
+        device = registry.async_get_device_by_identifier(
+            (ROBOROCK_DOMAIN, duid), coordinator.roborock_entry_id
+        )
+        if device is not None:
+            entities.append(NextCleaningSensor(coordinator, duid, device))
+    async_add_entities(entities)
 
 
 class NextCleaningSensor(CoordinatorEntity[PlanningCoordinator], SensorEntity):
@@ -41,12 +44,15 @@ class NextCleaningSensor(CoordinatorEntity[PlanningCoordinator], SensorEntity):
     _attr_device_class = SensorDeviceClass.TIMESTAMP
     _attr_icon = "mdi:calendar-clock"
 
-    def __init__(self, coordinator: PlanningCoordinator, duid: str) -> None:
+    def __init__(
+        self, coordinator: PlanningCoordinator, duid: str, device: dr.DeviceEntry
+    ) -> None:
         """Initialiseer."""
         super().__init__(coordinator)
         self._duid = duid
         self._attr_unique_id = f"{duid}_volgende_schoonmaak"
-        self._attr_device_info = DeviceInfo(identifiers={(ROBOROCK_DOMAIN, duid)})
+        # Zonder device_info gebruikt HA dit bestaande apparaat (van een andere integratie).
+        self.device_entry = device
 
     @property
     def _planning(self) -> DevicePlanning | None:
